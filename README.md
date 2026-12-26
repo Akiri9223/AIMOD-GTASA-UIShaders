@@ -1,3 +1,18 @@
+# 截图
+<img width="1920" height="1080" alt="Capturer_2026-12-25_051227_262" src="https://github.com/user-attachments/assets/95513eb4-c8f1-48b6-991d-560a738866ef" />
+<img width="1920" height="1080" alt="Capturer_2026-12-25_051238_013" src="https://github.com/user-attachments/assets/1b5c4b69-bc20-46ec-a301-23ec9159a909" />
+<img width="1639" height="905" alt="Capturer_2026-12-26_222544_133" src="https://github.com/user-attachments/assets/ab8b0425-c18c-4a6a-98ec-d2894a0eb2b8" />
+<img width="1643" height="920" alt="Capturer_2026-12-26_222557_325" src="https://github.com/user-attachments/assets/ad38c80c-ea40-4dbf-96b3-74cb5c46c44f" />
+<img width="1648" height="908" alt="Capturer_2026-12-26_222612_574" src="https://github.com/user-attachments/assets/7004a800-ac45-4baa-96d3-c967f0ac1161" />
+<img width="1639" height="922" alt="Capturer_2026-12-26_222633_014" src="https://github.com/user-attachments/assets/2b6c96a0-198d-4504-96f9-61e55c2eebb4" />
+<img width="1653" height="926" alt="Capturer_2026-12-26_222651_230" src="https://github.com/user-attachments/assets/e19170c3-011f-4fe2-9fb7-d82dca3299f2" />
+<img width="1649" height="927" alt="Capturer_2026-12-26_222706_790" src="https://github.com/user-attachments/assets/4ac20cc5-b728-480c-8ca6-4026996e97ed" />
+<img width="1644" height="921" alt="Capturer_2026-12-26_222724_479" src="https://github.com/user-attachments/assets/cd9ce42f-20d3-4e41-93fa-7fb9d27f4f8f" />
+<img width="1649" height="921" alt="Capturer_2026-12-26_222739_541" src="https://github.com/user-attachments/assets/23ee40a8-b291-4146-b675-905e5d725c47" />
+<img width="1650" height="921" alt="Capturer_2026-12-26_222755_879" src="https://github.com/user-attachments/assets/c5ccc2dd-18aa-4365-9c72-e98c6b554cdd" />
+<img width="1648" height="926" alt="Capturer_2026-12-26_222809_929" src="https://github.com/user-attachments/assets/0a48d037-293f-428d-b203-5d7c934832b8" />
+
+
 # UIShaders — GTA: San Andreas UI PBR Shader
 
 UIShaders 是一个面向 **GTA San Andreas PC 1.0 US（32-bit / RenderWare 3.6 / Direct3D 9 / Shader Model 3.0）** 的独立 ASI 插件。
