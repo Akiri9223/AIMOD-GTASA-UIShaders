@@ -1,0 +1,29 @@
+# Build outputs
+/build/
+/build-*/
+/build-tests/
+/out/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.log
+
+# Local plugin-sdk release build artifacts (large)
+/third_party/plugin-sdk-release/
+
+# Local reference clones
+/.ref/
+
+# Local release binaries and linker maps (publish these as a Release asset instead)
+/dist/*.asi
+/dist/*.map
+
+# Local workspace archive/backups
+/backup/
+/源代码.zip
+
+# OS noise
+Thumbs.db
+desktop.ini
