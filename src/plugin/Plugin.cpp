@@ -619,12 +619,15 @@ void Plugin::OnRenderScene() {
     // Capture the world render before any UI is drawn. Refraction samples this
     // immutable snapshot, never the backbuffer it is currently rendering into.
     D3DContext& context = D3DContext::Instance();
-    if (context.CaptureBackbuffer()) {
+    if (context.CaptureWorldBackbuffer()) {
         m_renderer.SetSceneColorTexture(context.SceneColorTexture(),
                                         context.SceneColorWidth(),
                                         context.SceneColorHeight(), true);
+        m_renderer.SetWorldColorTexture(context.WorldColorTexture(),
+                                        context.WorldColorValid());
     } else {
         m_renderer.SetSceneColorTexture(nullptr, 0, 0, false);
+        m_renderer.SetWorldColorTexture(nullptr, false);
     }
 }
 
@@ -644,6 +647,23 @@ void Plugin::OnDrawing() {
     }
     if (!m_cameraValid) {
         return;
+    }
+
+    // drawingEvent.before is the Render2dStuff start: world rendering and post
+    // processing are complete, but HUD/UI sprites have not been drawn yet.
+    // Refresh the world-only snapshot here so it matches the final current
+    // world pixels; this keeps the UI difference mask from treating ordinary
+    // world pixels as UI because an earlier RenderScene snapshot was stale.
+    D3DContext& context = D3DContext::Instance();
+    if (context.CaptureWorldBackbuffer()) {
+        m_renderer.SetSceneColorTexture(context.SceneColorTexture(),
+                                        context.SceneColorWidth(),
+                                        context.SceneColorHeight(), true);
+        m_renderer.SetWorldColorTexture(context.WorldColorTexture(),
+                                        context.WorldColorValid());
+    } else {
+        m_renderer.SetSceneColorTexture(nullptr, 0, 0, false);
+        m_renderer.SetWorldColorTexture(nullptr, false);
     }
 
     if (m_config.general.debugMode && (m_frameCounter % 300u) == 0u) {

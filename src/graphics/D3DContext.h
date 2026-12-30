@@ -23,10 +23,13 @@ public:
     // once per frame (before UI drawing). Refraction samples this snapshot, not
     // the backbuffer it is currently rendering into.
     bool CaptureBackbuffer();
+    bool CaptureWorldBackbuffer();
     IDirect3DTexture9* SceneColorTexture() const { return m_sceneColorTexture; }
     bool SceneColorValid() const { return m_sceneColorValid; }
     int SceneColorWidth() const { return m_sceneColorWidth; }
     int SceneColorHeight() const { return m_sceneColorHeight; }
+    IDirect3DTexture9* WorldColorTexture() const { return m_worldColorTexture; }
+    bool WorldColorValid() const { return m_worldColorValid; }
 
     // Captures/restores the complete D3D9 state around a custom draw. A failed
     // capture means the caller must use the original RenderWare draw path.
@@ -58,6 +61,7 @@ private:
     D3DContext() = default;
 
     void ReleaseSceneColor();
+    void ReleaseWorldColor();
 
     IDirect3DDevice9* m_device = nullptr;
     IDirect3DStateBlock9* m_stateBlock = nullptr;
@@ -69,6 +73,12 @@ private:
     int m_sceneColorHeight = 0;
     D3DFORMAT m_sceneColorFormat = D3DFMT_UNKNOWN;
     bool m_sceneColorValid = false;
+
+    // World-only snapshot captured before HUD/UI drawing. RefractUI=0 uses
+    // this immutable source instead of the per-draw UI-composite backbuffer.
+    IDirect3DTexture9* m_worldColorTexture = nullptr;
+    IDirect3DSurface9* m_worldColorSurface = nullptr;
+    bool m_worldColorValid = false;
 };
 
 } // namespace uipbr

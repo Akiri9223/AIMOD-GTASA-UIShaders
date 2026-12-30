@@ -15,6 +15,7 @@ samplerCUBE EnvironmentCube       : register(s6);
 sampler2D RefractionNormalTexture : register(s8);
 sampler2D RefractionMaskTexture   : register(s9);
 sampler2D SceneColorTexture       : register(s10);
+sampler2D WorldColorTexture       : register(s11);
 sampler2D GlassTexture            : register(s12);
 sampler2D GlassMaterialTexture    : register(s13);
 sampler2D GlassNormalTexture      : register(s14);
@@ -51,7 +52,7 @@ float4 LightCounts      : register(c99);
 float4 GlassParams      : register(c101); // x = glass enabled, y = normal strength, z = refraction active
 float4 ReflectionIntensityParams : register(c102); // x=base, y=glass reflection intensity
 float4 GlassPBRParams   : register(c105); // x=metallic mult, y=roughness mult, z=AO mult, w=base color mult
-float4 GlassPBRParams2  : register(c106); // x=SpecularAAStrength, y=brightness mult, z=reflection enabled
+float4 GlassPBRParams2  : register(c106); // x=SpecularAAStrength, y=brightness mult, z=reflection enabled, w=world-only snapshot valid
 
 #include "UI_PBR_BRDF.hlsl"
 
@@ -409,7 +410,28 @@ float4 main(PSInput input, float4 screen : VPOS) : COLOR
         pow(saturate(tex2D(SceneColorTexture, sceneUV).rgb), gamma);
     const float3 distorted =
         pow(saturate(tex2D(SceneColorTexture, refrUV).rgb), gamma);
-    const float3 refractedLayer = lerp(background, distorted, refrMask);
+    float3 refractedLayer = lerp(background, distorted, refrMask);
+    if (GlassParams.w <= 0.5 && GlassPBRParams2.w > 0.5)
+    {
+        // RefractUI=0: refract the world-only snapshot, but keep previously
+        // drawn UI visible and unrefracted. Pixels where the current
+        // background already differs from the world-only snapshot are UI.
+        const float3 worldBackground =
+            pow(saturate(tex2D(WorldColorTexture, sceneUV).rgb), gamma);
+        const float3 worldDistorted =
+            pow(saturate(tex2D(WorldColorTexture, refrUV).rgb), gamma);
+        const float3 worldRefracted = lerp(worldBackground, worldDistorted, refrMask);
+        const float3 uiDifference = abs(background - worldBackground);
+        const float uiStrength = saturate(max(uiDifference.r,
+                                              max(uiDifference.g, uiDifference.b)));
+        const float uiMask = step(0.0001, uiStrength);
+        // Opaque UI pixels keep the unrefracted background. Semi-transparent
+        // UI pixels still receive a fraction of the world refraction delta,
+        // so the world behind the icon is refracted instead of disappearing.
+        const float3 throughUI =
+            background + (worldRefracted - worldBackground) * (1.0 - uiStrength);
+        refractedLayer = lerp(worldRefracted, throughUI, uiMask);
+    }
     const float3 tintedRefraction =
         lerp(refractedLayer, refractedLayer * glassTint, glassOpacity);
     if (viewMode == 37)

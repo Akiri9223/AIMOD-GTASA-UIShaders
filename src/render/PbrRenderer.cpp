@@ -226,6 +226,8 @@ bool PbrRenderer::Initialize(IDirect3DDevice9* device, int maxTextures) {
     m_loggedTextureKeys.clear();
     m_sceneColor = nullptr;
     m_sceneColorValid = false;
+    m_worldColor = nullptr;
+    m_worldColorValid = false;
     m_sceneColorWidth = 0;
     m_sceneColorHeight = 0;
     Log::Info("PBR renderer initialized; embedded shader %u bytes",
@@ -264,6 +266,8 @@ void PbrRenderer::Shutdown() {
     m_disabled = false;
     m_sceneColor = nullptr;
     m_sceneColorValid = false;
+    m_worldColor = nullptr;
+    m_worldColorValid = false;
 }
 
 void PbrRenderer::OnDeviceLost() {
@@ -297,6 +301,8 @@ void PbrRenderer::OnDeviceLost() {
     m_disabled = true;
     m_sceneColor = nullptr;
     m_sceneColorValid = false;
+    m_worldColor = nullptr;
+    m_worldColorValid = false;
 }
 
 bool PbrRenderer::OnDeviceReset(IDirect3DDevice9* device) {
@@ -933,6 +939,7 @@ bool PbrRenderer::RenderGlassPass(const TxdRegistry::TextureInfo& texture,
         m_device->SetTexture(8, maps.refractionNormal);
         m_device->SetTexture(9, maps.refractionMask);
         m_device->SetTexture(10, m_sceneColor);
+        m_device->SetTexture(11, (m_worldColorValid && m_worldColor) ? m_worldColor : nullptr);
         m_device->SetTexture(12, maps.glassColor);
         m_device->SetTexture(13, maps.glassMaterial);
         m_device->SetTexture(14, maps.glassNormal);
@@ -942,11 +949,12 @@ bool PbrRenderer::RenderGlassPass(const TxdRegistry::TextureInfo& texture,
         m_device->SetSamplerState(8, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(9, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(10, D3DSAMP_SRGBTEXTURE, FALSE);
+        m_device->SetSamplerState(11, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(12, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(13, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(14, D3DSAMP_SRGBTEXTURE, FALSE);
         m_device->SetSamplerState(15, D3DSAMP_SRGBTEXTURE, FALSE);
-        const DWORD stages[] = {6, 8, 9, 10, 12, 13, 14, 15};
+        const DWORD stages[] = {6, 8, 9, 10, 11, 12, 13, 14, 15};
         for (DWORD stage : stages) {
             SetSampler(m_device, stage);
         }
@@ -1122,7 +1130,8 @@ bool PbrRenderer::BuildConstants(const MaterialDefinition& material,
     constants.glassPBRParams2 =
         MakeFloat4(material.glassSpecularAAStrength,
                    std::max(material.glassBrightnessMultiplier, 0.0f),
-                   material.glassReflectionEnabled ? 1.0f : 0.0f, 0.0f);
+                   material.glassReflectionEnabled ? 1.0f : 0.0f,
+                   (m_worldColorValid && m_worldColor) ? 1.0f : 0.0f);
     constants.dirRimC = MakeFloat4(material.directionalMinSaturation,
                                    material.directionalMaxSaturation,
                                    material.directionalSaturationCurve, 0.0f);

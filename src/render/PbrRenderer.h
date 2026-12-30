@@ -81,6 +81,10 @@ public:
         m_sceneColorHeight = height;
         m_sceneColorValid = valid;
     }
+    void SetWorldColorTexture(IDirect3DTexture9* texture, bool valid) {
+        m_worldColor = texture;
+        m_worldColorValid = valid;
+    }
     void SetDebugViewMode(DebugViewMode mode) { m_debugViewMode = mode; }
     DebugViewMode DebugView() const { return m_debugViewMode; }
 
@@ -144,6 +148,8 @@ private:
     int m_sceneColorWidth = 0;
     int m_sceneColorHeight = 0;
     bool m_sceneColorValid = false;
+    IDirect3DTexture9* m_worldColor = nullptr;
+    bool m_worldColorValid = false;
     DebugViewMode m_debugViewMode = DebugViewMode::Full;
     std::unordered_set<std::string> m_loggedTextureKeys;
 };

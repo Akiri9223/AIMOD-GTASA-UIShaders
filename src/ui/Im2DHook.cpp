@@ -223,6 +223,7 @@ bool Im2DHook::TryRender(RwPrimitiveType primitiveType, RwIm2DVertex* vertices,
         const bool sceneValid = context.CaptureBackbuffer();
         m_renderer->SetSceneColorTexture(context.SceneColorTexture(), context.SceneColorWidth(),
                                          context.SceneColorHeight(), sceneValid);
+        m_renderer->SetWorldColorTexture(context.WorldColorTexture(), context.WorldColorValid());
     }
 
     const bool rendered = m_renderer->RenderPrimitive(
@@ -310,6 +311,7 @@ bool Im2DHook::TryRenderIndexed(RwPrimitiveType primitiveType, RwIm2DVertex* ver
         const bool sceneValid = context.CaptureBackbuffer();
         m_renderer->SetSceneColorTexture(context.SceneColorTexture(), context.SceneColorWidth(),
                                          context.SceneColorHeight(), sceneValid);
+        m_renderer->SetWorldColorTexture(context.WorldColorTexture(), context.WorldColorValid());
     }
 
     const bool rendered = m_renderer->RenderIndexed(
@@ -344,6 +346,7 @@ bool Im2DHook::RenderDirect(const TxdRegistry::TextureInfo& texture,
         const bool sceneValid = context.CaptureBackbuffer();
         m_renderer->SetSceneColorTexture(context.SceneColorTexture(), context.SceneColorWidth(),
                                          context.SceneColorHeight(), sceneValid);
+        m_renderer->SetWorldColorTexture(context.WorldColorTexture(), context.WorldColorValid());
     }
     if (indices && numIndices > 0) {
         return m_renderer->RenderIndexed(texture, material, vertices, numVertices, indices,

@@ -59,7 +59,20 @@ void D3DContext::OnDeviceLost() {
     m_supportsPS3 = false;
 }
 
+void D3DContext::ReleaseWorldColor() {
+    if (m_worldColorSurface) {
+        m_worldColorSurface->Release();
+        m_worldColorSurface = nullptr;
+    }
+    if (m_worldColorTexture) {
+        m_worldColorTexture->Release();
+        m_worldColorTexture = nullptr;
+    }
+    m_worldColorValid = false;
+}
+
 void D3DContext::ReleaseSceneColor() {
+    ReleaseWorldColor();
     if (m_sceneColorSurface) {
         m_sceneColorSurface->Release();
         m_sceneColorSurface = nullptr;
@@ -120,6 +133,37 @@ bool D3DContext::CaptureBackbuffer() {
         return false;
     }
     m_sceneColorValid = true;
+    return true;
+}
+
+bool D3DContext::CaptureWorldBackbuffer() {
+    m_worldColorValid = false;
+    if (!CaptureBackbuffer()) {
+        return false;
+    }
+    D3DSURFACE_DESC desc{};
+    if (FAILED(m_sceneColorSurface->GetDesc(&desc)) || desc.Width == 0 || desc.Height == 0 ||
+        desc.Format == D3DFMT_UNKNOWN) {
+        return false;
+    }
+    if (!m_worldColorTexture || !m_worldColorSurface) {
+        ReleaseWorldColor();
+        if (FAILED(m_device->CreateTexture(desc.Width, desc.Height, 1, D3DUSAGE_RENDERTARGET,
+                                           desc.Format, D3DPOOL_DEFAULT, &m_worldColorTexture,
+                                           nullptr))) {
+            return false;
+        }
+        if (FAILED(m_worldColorTexture->GetSurfaceLevel(0, &m_worldColorSurface))) {
+            ReleaseWorldColor();
+            return false;
+        }
+    }
+    if (FAILED(m_device->StretchRect(m_sceneColorSurface, nullptr, m_worldColorSurface,
+                                     nullptr, D3DTEXF_NONE))) {
+        ReleaseWorldColor();
+        return false;
+    }
+    m_worldColorValid = true;
     return true;
 }
 
